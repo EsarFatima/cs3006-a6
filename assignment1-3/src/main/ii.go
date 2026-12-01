@@ -3,10 +3,10 @@ package main
 import (
 	"fmt"
 	"os"
+	"sort"
+	"src/mapreduce"
 	"strings"
 	"unicode"
-
-	"src/mapreduce"
 )
 
 // The mapping function is called once for each piece of the input.
@@ -37,8 +37,21 @@ func mapF(document string, value string) (res []mapreduce.KeyValue) {
 // list of that key's string value (merged across all inputs). The return value
 // should be a single output value for that key.
 func reduceF(key string, values []string) string {
-	// TODO: implement in the next commit
-	return ""
+	uniqueDocs := make(map[string]bool)
+
+	for _, document := range values {
+		uniqueDocs[document] = true
+	}
+
+	documents := make([]string, 0, len(uniqueDocs))
+
+	for document := range uniqueDocs {
+		documents = append(documents, document)
+	}
+
+	sort.Strings(documents)
+
+	return fmt.Sprintf("%d %s", len(documents), strings.Join(documents, ","))
 }
 
 // Can be run in 3 ways:
